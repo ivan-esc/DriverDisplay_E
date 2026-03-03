@@ -526,18 +526,61 @@ static inline void clear_render_buffer(lv_color_t color)
         buf[i] = color;
     }
 }
+// void swap_buffers_and_present(void)
+// {
+//     if (!double_buffering_enabled) {
+//         lv_obj_invalidate(map_canvas);
+//         return;
+//     }
+
+//     // Copy back buffer into the LVGL-owned canvas buffer
+//     memcpy(map_buf_front, map_buf_back,canvas_buffer_byte_size());
+//     lv_obj_invalidate(map_canvas);
+// }
+
 void swap_buffers_and_present(void)
 {
     if (!double_buffering_enabled) {
-        lv_obj_invalidate(map_canvas);
+        // Single buffer: push directly, no LVGL involvement
+        lcd.pushImageDMA(map_screen_x, map_screen_y,
+                         CANVAS_WIDTH, CANVAS_HEIGHT,
+                         (lgfx::rgb565_t *)map_buf_front);
+        lcd.waitDMA();
         return;
     }
 
-    // Copy back buffer into the LVGL-owned canvas buffer
-    memcpy(map_buf_front, map_buf_back,canvas_buffer_byte_size());
-    lv_obj_invalidate(map_canvas);
+    // Copy back → front so LVGL still has correct data
+    // if it ever redraws this region on its own
+    memcpy(map_buf_front, map_buf_back, canvas_buffer_byte_size());
+
+    // Push only the 340×200 map region directly, bypassing LVGL flush entirely
+    lcd.pushImageDMA(map_screen_x, map_screen_y,
+                     CANVAS_WIDTH, CANVAS_HEIGHT,
+                     (lgfx::rgb565_t *)map_buf_front);
+    lcd.waitDMA();
+
+    // Do NOT call lv_obj_invalidate — LVGL is completely bypassed for map updates
 }
 
+// void swap_buffers_and_present(void)
+// {
+//     if (!double_buffering_enabled) {
+//         lv_obj_invalidate(map_canvas);
+//         return;
+//     }
+
+//     lgfx::Panel_RGB& panel = elyos_get_panel();
+//     uint32_t frame_before = panel.getStartCount();
+
+//     uint32_t t0 = millis();
+//     while (panel.getStartCount() == frame_before) {
+//         if (millis() - t0 > 33) break;
+//         delayMicroseconds(50);
+//     }
+
+//     memcpy(map_buf_front, map_buf_back, canvas_buffer_byte_size());
+//     lv_obj_invalidate(map_canvas);
+// }
 
 void render_map_frame(void)
 {
@@ -738,8 +781,8 @@ void map_canvas_init(void)
     // Initialize canvas with the front buffer
     map_canvas = lv_canvas_create(lv_scr_act());
     lv_obj_set_size(map_canvas, CANVAS_WIDTH, CANVAS_HEIGHT);
-    lv_obj_set_x(map_canvas,200);
-    lv_obj_set_y(map_canvas,120);
+    lv_obj_set_x(map_canvas,MAP_SCREEN_X);
+    lv_obj_set_y(map_canvas,MAP_SCREEN_Y);
     lv_obj_set_align(map_canvas, LV_ALIGN_CENTER);
 
     // Tell lvgl about the buffer currently used for display (front)
@@ -755,6 +798,16 @@ void map_canvas_init(void)
 
     // Serial.printf("Canvas init: buf_size=%u bytes front=%p back=%p double=%d dma_front=%d sizeof(lv_color_t)=%u\n",
      //             (unsigned)buf_size, map_buf_front, map_buf_back, (int)double_buffering_enabled, (int)front_dma_capable, (unsigned)sizeof(lv_color_t));
+     // After lv_obj_set_align and position calls...
+    lv_obj_update_layout(lv_scr_act()); // force LVGL to compute positions
+
+    // Read the actual screen coordinates LVGL calculated
+    map_screen_x = lv_obj_get_x(map_canvas); // store in static ints
+    map_screen_y = lv_obj_get_y(map_canvas);
+
+    // Now destroy the canvas — we render directly, LVGL is not involved
+    lv_obj_del(map_canvas);
+    map_canvas = nullptr;
 }
 
 void map_default_init(void){

@@ -12,6 +12,9 @@ DisplayData telemetry_data = {
     .velocity        = 0.0f,
     .laps            = 0,
     .units           = KMH,
+    .watts           = 0.0,
+    .watts_base      = 0.0,
+    .watts_max       = 100.0,
 };
 
 // ================= TIME BASE =================
@@ -30,6 +33,7 @@ void lvgl_task(void *arg){
 void assets_25ms_task(void *arg){
     TickType_t last = xTaskGetTickCount();
     for (;;){
+        
         // ---------- Arc (velocity 0–100 → arc 0–99) ----------
         uint16_t v_rx = (uint16_t)(telemetry_data.velocity);
         uint16_t v = 2 * v_rx; //Scale x2, expected max velocity = 50km/h; Gauge Range 0-100 
@@ -41,18 +45,57 @@ void assets_25ms_task(void *arg){
         lv_arc_set_value(ui_Arc1, (uint16_t)arc_display);
 
         lv_color_t c;
-        if (v <= 50.0f) {
-            c = lv_palette_main(LV_PALETTE_BLUE);
-        } else if (v <= 80.0f) {
-            uint8_t t = (uint8_t)((v - 50.0f) * 255.0f / 30.0f);
+        if (v <= 35.0f) {
+            c = lv_color_hex(0x1B75F8);
+        } else if (v <= 65.0f) {
+            uint8_t t = (uint8_t)((v - 35.0f) * 255.0f / 30.0f);
             c = lv_color_mix(lv_color_hex(0x952DF0),
                             lv_color_hex(0x1B75F8), t);
         } else {
-            uint8_t t = (uint8_t)((v - 80.0f) * 255.0f / 20.0f);
+            uint8_t t = (uint8_t)((v - 65.0f) * 255.0f / 35.0f);
             c = lv_color_mix(lv_color_hex(0xF81B95),
                             lv_color_hex(0x952DF0), t);
         }
         lv_obj_set_style_arc_color(ui_Arc1, c, LV_PART_INDICATOR);
+
+
+        // ---------- POWER SLIDER (watts default bottom–top → slider 0–99) ----------
+        float p_rx = (uint16_t)(telemetry_data.watts);
+        float p_bott = (uint16_t)(telemetry_data.watts_base);
+        float p_top = (uint16_t)(telemetry_data.watts_max);
+
+        float range = p_top - p_bott;
+        if (range <= 0.0f) range = 1.0f;
+        float norm = (p_rx - p_bott) / range;
+        if (norm < 0.0f) norm = 0.0f;
+        if (norm > 1.0f) norm = 1.0f;
+        float p = norm * 100.0f;
+
+        //Low pass for smoother animation
+        static float slider_display = 0.0f;   // persistent displayed value
+        slider_display += (p - slider_display) * 0.14f;
+        lv_slider_set_value(ui_Slider1,(uint16_t)slider_display,LV_ANIM_OFF);
+
+        lv_color_t base_col;
+        lv_color_t warmer_col;
+        if (p <= 35.0f) {
+            base_col = lv_color_hex(0x3AFF88);
+            warmer_col = lv_color_hex(0xE2FF23);
+        } else if (p <= 65.0f) {
+            uint8_t t = (uint8_t)((p - 35.0f) * 255.0f / 30.0f);
+            base_col = lv_color_mix(lv_color_hex(0xE2FF23),
+                            lv_color_hex(0x3AFF88), t);
+            warmer_col = lv_color_mix(lv_color_hex(0xFF7423),
+                            lv_color_hex(0xE2FF23), t);
+        } else {
+            uint8_t t = (uint8_t)((p - 65.0f) * 255.0f / 35.0f);
+            base_col = lv_color_mix(lv_color_hex(0xFF7423),
+                            lv_color_hex(0xE2FF23), t);
+            warmer_col = lv_color_mix(lv_color_hex(0xE01F43),
+                            lv_color_hex(0xFF7423), t);
+        }
+        lv_obj_set_style_bg_color(ui_Slider1, warmer_col, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+        lv_obj_set_style_bg_grad_color(ui_Slider1, base_col, LV_PART_INDICATOR | LV_STATE_DEFAULT);
 
         vTaskDelayUntil(&last, pdMS_TO_TICKS(25));
     }
@@ -76,6 +119,14 @@ void assets_100ms_task(void *arg){
             char buf[8];
             snprintf(buf, sizeof(buf), "%.1f", last_velocity);
             lv_label_set_text(ui_velLabel, buf);
+        }
+        // ---------- POWER (1 decimal) ----------
+        static float last_watts = -1.0f;
+        if (telemetry_data.watts != last_watts) {
+            last_watts = telemetry_data.watts;
+            char buf[8];
+            snprintf(buf, sizeof(buf), "%.1f", last_watts);
+            lv_label_set_text(ui_wattsLabel, buf);
         }
 
         TickType_t now = xTaskGetTickCount();
@@ -127,27 +178,3 @@ void map_render_cb(lv_timer_t *t)
 
     refresh_req = false;
 }
-
-// void map_render_task(void *arg)
-// {
-//     const TickType_t cycle = pdMS_TO_TICKS(MAP_REFRESH_MS);
-//     TickType_t lastWake = xTaskGetTickCount();
-
-//     for (;;)
-//     {
-//         // Wait until next 500 ms cycle
-//         vTaskDelayUntil(&lastWake, cycle);
-
-//         if (refresh_req)
-//         {
-//             // Phase 1 — preparation
-//             init_map_transform_from_border_and_zoom();
-//             // Phase 2 — delay 100 ms
-//             vTaskDelay(pdMS_TO_TICKS(MAP_LOGIC_RENDER_DELAY));
-//             // Render
-//             render_map_frame();
-
-//             refresh_req = false;
-//         }
-//     }
-// }

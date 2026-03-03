@@ -32,8 +32,8 @@ void velocity_rpms_CAN(const twai_message_t *msg){
         case DISP_SET_RPM_INFO:
             break;
         case DISP_SEND_RPM:
-                int32_t rpms_rx = bytestoI32(&msg->data[0]);
-                float vel_rx = bytesToFloat(&msg->data[4]);
+                uint16_t rpms_rx = bytesToU16(&msg->data[0]);
+                float vel_rx = bytesToFloat(&msg->data[2]);
                 telemetry_data.rpms = rpms_rx;
                 telemetry_data.velocity = vel_rx;
             break;
@@ -76,18 +76,113 @@ void map_view_CAN(const twai_message_t *msg){
     }
 }
 
+void power_handler(const twai_message_t *msg){
+    switch(msg->identifier){
+        case DISP_SET_BASE_POWER:{
+            float base_power = bytesToFloat(&msg->data[0]);
+            float max_power = bytesToFloat(&msg->data[4]);
+            telemetry_data.watts_base = base_power;
+            telemetry_data.watts_max = max_power;
+            break;}
+        case DISP_SEND_POWER:{
+            float current_power = bytesToFloat(&msg->data[0]);
+            telemetry_data.watts = current_power;
+            break;}
+    }
+}
+
 //0x010 - 0x014
 void map_poi_CAN(const twai_message_t *msg){
     //pending
 }
 
 //0x015 - 0x016
-void msg_label_rx_CAN(const twai_message_t *msg){
-    //pending
+void msg_label_rx_CAN(const twai_message_t *msg)
+{
+    // msg->data[0] = total length (0..40)
+    // msg->data[1] = part index (0-based)
+    // msg->data[2..7] = up to 6 bytes of payload
+
+    uint8_t len = msg->data[0];
+    uint8_t part = msg->data[1];
+
+    // simple sanity checks
+    if (part >= CUSTOM_MAX_FRAMES) return;
+
+    // persistent assembly state
+    static char assemble_buf[CUSTOM_MSG_MAX_LEN + 1];
+    static uint8_t parts_mask = 0;    // bit i = part i received
+    static uint8_t last_len = 0;      // length of currently assembling message
+
+    // CLEAR message request (len == 0)
+    if (len == 0) {
+        memset(assemble_buf, 0, sizeof(assemble_buf));
+        parts_mask = 0;
+        last_len = 0;
+        telemetry_data.msg[0] = '\0';
+        lv_label_set_text(ui_msgLabel, telemetry_data.msg);
+        lv_obj_set_style_text_color(ui_msgLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+        return;
+    }
+
+    // Cap length to safe max
+    if (len > CUSTOM_MSG_MAX_LEN) len = CUSTOM_MSG_MAX_LEN;
+
+    // How many frames expected
+    uint8_t frames_needed = (len + CUSTOM_CHUNK_SIZE - 1) / CUSTOM_CHUNK_SIZE;
+
+    // If a new message length arrives, reset assembly
+    if (len != last_len) {
+        memset(assemble_buf, 0, sizeof(assemble_buf));
+        parts_mask = 0;
+        last_len = len;
+    }
+
+    // If part index outside current needed frames, ignore
+    if (part >= frames_needed) return;
+
+    // Copy payload for this part (may be less than 6 for last part)
+    size_t offset = (size_t)part * CUSTOM_CHUNK_SIZE;
+    uint8_t copy_n = CUSTOM_CHUNK_SIZE;
+    if (offset + copy_n > len) copy_n = (uint8_t)(len - offset);
+
+    // Copy safely into assembly buffer
+    memcpy(&assemble_buf[offset], &msg->data[2], copy_n);
+
+    // Mark this part received
+    parts_mask |= (1u << part);
+
+    // Compute mask of all required parts
+    uint8_t all_mask = (frames_needed >= 8) ? 0xFFu : (uint8_t)((1u << frames_needed) - 1u);
+
+    // If all parts received -> finalize
+    if ((parts_mask & all_mask) == all_mask) {
+        assemble_buf[len] = '\0'; // terminate at declared length
+        // copy to display_data safely
+        memset(telemetry_data.msg, 0, sizeof(telemetry_data.msg));
+        memcpy(telemetry_data.msg, assemble_buf, len);
+        telemetry_data.msg[CUSTOM_MSG_MAX_LEN] = '\0';
+
+        // update UI
+        lv_label_set_text(ui_msgLabel, telemetry_data.msg);
+        lv_obj_set_style_text_color(ui_msgLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+        // keep last_len so we won't reset unless a different len arrives
+        // keep parts_mask = all_mask to indicate complete (optional)
+        parts_mask = all_mask;
+    } else {
+        // Partial display: terminate safely and show what's available so far
+        // (useful for user feedback; remove if you don't want partial updates)
+        assemble_buf[len] = '\0';
+        lv_label_set_text(ui_msgLabel, assemble_buf);
+    }
 }
 
 void handle_can_message(const twai_message_t *msg)
 {
+    char lebuf[20];
+    snprintf(lebuf, sizeof(lebuf), "CAN ID: 0x%X", msg->identifier);
+    lv_label_set_text(ui_msgLabel, lebuf);
     switch (msg->identifier) {
 
         case DISP_START_ATTEMPT:
@@ -118,6 +213,10 @@ void handle_can_message(const twai_message_t *msg)
         case DISP_MSG_TEMPLATE:  //0x015
         case DISP_MSG_CUSTOM:    //0x016
             msg_label_rx_CAN(msg);
+            break;
+        case DISP_SET_BASE_POWER: //0x017
+        case DISP_SEND_POWER:     //0x018
+            power_handler(msg);
             break;
         case 0x100:{ //debug stick
             char buf[40];

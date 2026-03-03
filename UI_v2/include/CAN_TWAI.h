@@ -38,6 +38,13 @@ extern bool can_ready;
 #define MAP_ADD_DEF_POI 0x014
 #define DISP_MSG_TEMPLATE 0x015
 #define DISP_MSG_CUSTOM 0x016
+#define DISP_SET_BASE_POWER 0x017
+#define DISP_SEND_POWER 0x018
+
+#define CUSTOM_MSG_MAX_LEN 40
+#define CUSTOM_CHUNK_SIZE 6
+#define CUSTOM_MAX_FRAMES ((CUSTOM_MSG_MAX_LEN + CUSTOM_CHUNK_SIZE - 1) / CUSTOM_CHUNK_SIZE) // =7
+
 
 #ifdef __cplusplus
 }

@@ -5,7 +5,8 @@
 #define TFT_BL 2
 
 /* ---------- LVGL buffers ---------- */
-static lv_color_t elyos_disp_buf[ELYOS_WIDTH * ELYOS_HEIGHT / 15];
+//static lv_color_t elyos_disp_buf[ELYOS_WIDTH * ELYOS_HEIGHT / 15];
+static lv_color_t *elyos_disp_buf = nullptr; // puntero, se asigna en init
 
 lv_disp_draw_buf_t elyos_draw_buf;
 lv_disp_drv_t elyos_disp_drv;
@@ -143,18 +144,37 @@ LGFX::LGFX()
 #endif
 
 /* ---------- LVGL Flush Callback ---------- */
+// static void elyos_disp_flush(lv_disp_drv_t *disp,
+//                             const lv_area_t *area,
+//                             lv_color_t *color_p)
+// {
+//     uint32_t w = area->x2 - area->x1 + 1;
+//     uint32_t h = area->y2 - area->y1 + 1;
+
+//     lcd.pushImageDMA(area->x1, area->y1, w, h,
+//                      (lgfx::rgb565_t *)&color_p->full);
+//     lcd.waitDMA();  
+//     lv_disp_flush_ready(disp);
+// }
+
 static void elyos_disp_flush(lv_disp_drv_t *disp,
-                            const lv_area_t *area,
-                            lv_color_t *color_p)
+                              const lv_area_t *area,
+                              lv_color_t *color_p)
 {
+    // Para Panel RGB, pushImageDMA escribe directamente al framebuffer
+    // que el hardware está escaneando. Con partial buffer y regiones pequeñas
+    // (como el mapa 340×200 o un label) la ventana de tearing es mínima.
+    // No usar waitDisplay() — es la función incorrecta para RGB.
+
     uint32_t w = area->x2 - area->x1 + 1;
     uint32_t h = area->y2 - area->y1 + 1;
 
     lcd.pushImageDMA(area->x1, area->y1, w, h,
                      (lgfx::rgb565_t *)&color_p->full);
-    lcd.waitDMA();  
+    lcd.waitDMA();
     lv_disp_flush_ready(disp);
 }
+
 
 
 /* ---------- Touch Callback (external driver) ---------- */
@@ -184,23 +204,46 @@ void elyos_display_init(void)
     elyos_screen_height = lcd.height();
 }
 
+// void elyos_lvgl_init(void)
+// {
+//     lv_init();
+
+//     lv_disp_draw_buf_init(&elyos_draw_buf,
+//                           elyos_disp_buf,
+//                           NULL,
+//                           ELYOS_WIDTH * ELYOS_HEIGHT / 15);
+
+//     lv_disp_drv_init(&elyos_disp_drv);
+//     elyos_disp_drv.hor_res  = elyos_screen_width;
+//     elyos_disp_drv.ver_res  = elyos_screen_height;
+//     elyos_disp_drv.flush_cb = elyos_disp_flush;
+//     elyos_disp_drv.draw_buf = &elyos_draw_buf;
+
+//     lv_disp_drv_register(&elyos_disp_drv);
+// }
+
+// init_helper_ELYOS.cpp
 void elyos_lvgl_init(void)
 {
     lv_init();
 
+    // LVGL draw buffer: must be in internal RAM (not PSRAM)
+    // 1/4 screen is a good balance between RAM usage and flush frequency
+    static lv_color_t lvgl_draw_buf[ELYOS_WIDTH * ELYOS_HEIGHT / 4];
+
     lv_disp_draw_buf_init(&elyos_draw_buf,
-                          elyos_disp_buf,
-                          NULL,
-                          ELYOS_WIDTH * ELYOS_HEIGHT / 15);
+                          lvgl_draw_buf, NULL,
+                          ELYOS_WIDTH * ELYOS_HEIGHT / 4);
 
     lv_disp_drv_init(&elyos_disp_drv);
-    elyos_disp_drv.hor_res  = elyos_screen_width;
-    elyos_disp_drv.ver_res  = elyos_screen_height;
-    elyos_disp_drv.flush_cb = elyos_disp_flush;
-    elyos_disp_drv.draw_buf = &elyos_draw_buf;
-
+    elyos_disp_drv.hor_res      = elyos_screen_width;
+    elyos_disp_drv.ver_res      = elyos_screen_height;
+    elyos_disp_drv.flush_cb     = elyos_disp_flush;
+    elyos_disp_drv.draw_buf     = &elyos_draw_buf;
+    elyos_disp_drv.full_refresh = 0;
     lv_disp_drv_register(&elyos_disp_drv);
 }
+
 
 void elyos_touch_init(void)
 {

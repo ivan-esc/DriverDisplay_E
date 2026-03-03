@@ -30,6 +30,8 @@ extern lv_obj_t * ui_Slider1;
 extern lv_obj_t * ui_Arc1;
 extern lv_obj_t * ui____initial_actions0;
 
+#define MSG_COLOR_IDLE lv_color_hex(0x16182F)
+#define MSG_COLOR_ON   lv_color_hex(0xCACEFF)
 
 LV_IMG_DECLARE(ui_img_ui_v3_empty_png);    // assets/ui_v3_empty.png
 

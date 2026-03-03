@@ -18,7 +18,7 @@ void lvgl_task(void *arg);
 void assets_25ms_task(void *arg);
 void assets_100ms_task(void *arg);
 void map_render_cb(lv_timer_t *t);
-//void map_render_task(void *arg);
+void map_render_task(void *arg);
 
 extern bool allow_widget_updates;
 extern float rpm_to_vel_factor;
@@ -38,9 +38,11 @@ typedef struct {
     float velocity;
     uint8_t laps;
     VelocityUnits units;
+    float watts;
+    float watts_base;
+    float watts_max;
+    char msg[41];
 } DisplayData;
-
-// DATA FROM TELEMETRY MAIN STRUCT
 extern DisplayData telemetry_data;
 
 typedef struct {
