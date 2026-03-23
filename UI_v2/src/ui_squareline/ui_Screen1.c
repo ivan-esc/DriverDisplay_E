@@ -49,7 +49,7 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_height(ui_timerAtt, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_timerAtt, 449);
     lv_obj_set_y(ui_timerAtt, 164);
-    lv_label_set_text(ui_timerAtt, "00:00.00");
+    lv_label_set_text(ui_timerAtt, "35:00.0");
     lv_obj_set_style_text_color(ui_timerAtt, lv_color_hex(0x999999), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_timerAtt, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_timerAtt, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -58,12 +58,12 @@ void ui_Screen1_screen_init(void)
     ui_timerLap = lv_label_create(ui_Screen1);
     lv_obj_set_width(ui_timerLap, LV_SIZE_CONTENT);   /// 1
     lv_obj_set_height(ui_timerLap, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_timerLap, 540);
+    lv_obj_set_x(ui_timerLap, 579);
     lv_obj_set_y(ui_timerLap, 58);
-    lv_label_set_text(ui_timerLap, "00:00.00");
+    lv_label_set_text(ui_timerLap, "00:00.0");
     lv_obj_set_style_text_color(ui_timerLap, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_timerLap, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_timerLap, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_timerLap, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_timerLap, &ui_font_OpenSansBold60, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_lapCount = lv_label_create(ui_Screen1);
@@ -78,11 +78,11 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_style_text_font(ui_lapCount, &ui_font_OpenSansBold60, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_wattsLabel = lv_label_create(ui_Screen1);
-    lv_obj_set_width(ui_wattsLabel, 67);
+    lv_obj_set_width(ui_wattsLabel, LV_SIZE_CONTENT);
     lv_obj_set_height(ui_wattsLabel, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_wattsLabel, 328);
     lv_obj_set_y(ui_wattsLabel, 216);
-    lv_label_set_text(ui_wattsLabel, "00.0");
+    lv_label_set_text(ui_wattsLabel, "00.0%");
     lv_obj_set_style_text_color(ui_wattsLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_wattsLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_wattsLabel, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -94,11 +94,11 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_x(ui_msgLabel, -186);
     lv_obj_set_y(ui_msgLabel, 125);
     lv_obj_set_align(ui_msgLabel, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_msgLabel, "balls");
-    lv_obj_set_style_text_color(ui_msgLabel, lv_color_hex(0x555555), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_label_set_text(ui_msgLabel, "Admin Enter Message");
+    lv_obj_set_style_text_color(ui_msgLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_msgLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_msgLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_msgLabel, &ui_font_OpenSansBold_26, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_msgLabel, &ui_font_OpenSansBold_32, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Slider1 = lv_slider_create(ui_Screen1);
     lv_slider_set_value(ui_Slider1, 50, LV_ANIM_OFF);

@@ -13,6 +13,7 @@ lv_disp_drv_t elyos_disp_drv;
 
 uint32_t elyos_screen_width;
 uint32_t elyos_screen_height;
+SemaphoreHandle_t lcd_mutex = NULL;
 
 /* Global display object (defined ONCE) */
 LGFX lcd;
@@ -172,6 +173,7 @@ static void elyos_disp_flush(lv_disp_drv_t *disp,
     lcd.pushImageDMA(area->x1, area->y1, w, h,
                      (lgfx::rgb565_t *)&color_p->full);
     lcd.waitDMA();
+
     lv_disp_flush_ready(disp);
 }
 

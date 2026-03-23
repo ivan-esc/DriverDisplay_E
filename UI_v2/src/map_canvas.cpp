@@ -537,29 +537,29 @@ static inline void clear_render_buffer(lv_color_t color)
 //     memcpy(map_buf_front, map_buf_back,canvas_buffer_byte_size());
 //     lv_obj_invalidate(map_canvas);
 // }
-
 void swap_buffers_and_present(void)
 {
+    if (xSemaphoreTake(lcd_mutex, pdMS_TO_TICKS(5)) != pdTRUE) {
+        return; // skip if LVGL is using display
+    }
+
     if (!double_buffering_enabled) {
-        // Single buffer: push directly, no LVGL involvement
         lcd.pushImageDMA(map_screen_x, map_screen_y,
                          CANVAS_WIDTH, CANVAS_HEIGHT,
                          (lgfx::rgb565_t *)map_buf_front);
         lcd.waitDMA();
+        xSemaphoreGive(lcd_mutex);
         return;
     }
 
-    // Copy back → front so LVGL still has correct data
-    // if it ever redraws this region on its own
     memcpy(map_buf_front, map_buf_back, canvas_buffer_byte_size());
 
-    // Push only the 340×200 map region directly, bypassing LVGL flush entirely
     lcd.pushImageDMA(map_screen_x, map_screen_y,
                      CANVAS_WIDTH, CANVAS_HEIGHT,
                      (lgfx::rgb565_t *)map_buf_front);
     lcd.waitDMA();
 
-    // Do NOT call lv_obj_invalidate — LVGL is completely bypassed for map updates
+    xSemaphoreGive(lcd_mutex);
 }
 
 // void swap_buffers_and_present(void)
@@ -696,7 +696,7 @@ void set_coords_from_latlon(double lat, double lon)
     refresh_req = true;
 }
 
-void set_heading(int deg)
+void set_heading(int32_t deg)
 {
     deg = deg % 360;
     if (deg < 0) deg += 360;
@@ -704,7 +704,7 @@ void set_heading(int deg)
     refresh_req = true;
 }
 
-void set_arrow_pixels(int px)
+void set_arrow_pixels(uint8_t px)
 {
     if (px < 5) px = 5;
     if (px > 50) px = 50;
@@ -821,4 +821,5 @@ void map_default_init(void){
     init_map_transform_from_border_and_zoom();
     render_map_frame();
 
+    refresh_req = true;
 }

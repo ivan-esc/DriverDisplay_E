@@ -4,6 +4,10 @@
 #include "driver/gpio.h"
 #include "esp_log.h"      // Include ESP logging library
 
+#include "helper_functions.h"
+#include "assets_control.h"
+#include "map_canvas.h"
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -40,11 +44,7 @@ extern bool can_ready;
 #define DISP_MSG_CUSTOM 0x016
 #define DISP_SET_BASE_POWER 0x017
 #define DISP_SEND_POWER 0x018
-
-#define CUSTOM_MSG_MAX_LEN 40
-#define CUSTOM_CHUNK_SIZE 6
-#define CUSTOM_MAX_FRAMES ((CUSTOM_MSG_MAX_LEN + CUSTOM_CHUNK_SIZE - 1) / CUSTOM_CHUNK_SIZE) // =7
-
+#define DISP_MAX_BRIGHTNESS 0x019
 
 #ifdef __cplusplus
 }

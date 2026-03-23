@@ -1,20 +1,23 @@
 #include "assets_control.h"
+#include "init_helper_ELYOS.h"
 
 bool allow_widget_updates = false;
 float rpm_to_vel_factor = rpm_to_kmh_k*wheelR;
 
 DisplayData telemetry_data = {
-    .current_amps    = 0.0,
-    .latitude        = 0.0,
-    .longitude       = 0.0,
+    .latitude        = 20.7371625,
+    .longitude       = -103.4563303,
     .orient_z        = 0.0f,
     .rpms            = 0,
     .velocity        = 0.0f,
     .laps            = 0,
     .units           = KMH,
-    .watts           = 0.0,
-    .watts_base      = 0.0,
-    .watts_max       = 100.0,
+    .throttle_raw    = 0,
+    .base_throttle   = 470,
+    .max_throttle    = 2900,
+    .max_brightness  = 40,
+    .now_brightness  = 40,
+    .reset_brightness= false,
 };
 
 // ================= TIME BASE =================
@@ -26,7 +29,7 @@ void lvgl_task(void *arg){
     TickType_t last = xTaskGetTickCount();
     for (;;){
         lv_timer_handler();
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(5));
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(25));
     }
 }
 
@@ -60,9 +63,9 @@ void assets_25ms_task(void *arg){
 
 
         // ---------- POWER SLIDER (watts default bottom–top → slider 0–99) ----------
-        float p_rx = (uint16_t)(telemetry_data.watts);
-        float p_bott = (uint16_t)(telemetry_data.watts_base);
-        float p_top = (uint16_t)(telemetry_data.watts_max);
+        float p_rx = (uint16_t)(telemetry_data.throttle_raw);
+        float p_bott = (uint16_t)(telemetry_data.base_throttle);
+        float p_top = (uint16_t)(telemetry_data.max_throttle);
 
         float range = p_top - p_bott;
         if (range <= 0.0f) range = 1.0f;
@@ -120,12 +123,24 @@ void assets_100ms_task(void *arg){
             snprintf(buf, sizeof(buf), "%.1f", last_velocity);
             lv_label_set_text(ui_velLabel, buf);
         }
-        // ---------- POWER (1 decimal) ----------
+        // ---------- THROTTLE (1 decimal) ----------
         static float last_watts = -1.0f;
-        if (telemetry_data.watts != last_watts) {
-            last_watts = telemetry_data.watts;
+        if (telemetry_data.throttle_raw != last_watts) {
+
+            float p_rx      = telemetry_data.throttle_raw;
+            float p_bott    = telemetry_data.base_throttle;
+            float p_top     = telemetry_data.max_throttle;
+
+            float range = p_top - p_bott;
+            if (range <= 0.0f) range = 1.0f;
+            float norm = (p_rx - p_bott) / range;
+            if (norm < 0.0f) norm = 0.0f;
+            if (norm > 1.0f) norm = 1.0f;
+            float p = norm * 100.0f;
+
+            last_watts = telemetry_data.throttle_raw;
             char buf[8];
-            snprintf(buf, sizeof(buf), "%.1f", last_watts);
+            snprintf(buf, sizeof(buf), "%.1f%%", p);
             lv_label_set_text(ui_wattsLabel, buf);
         }
 
@@ -141,7 +156,7 @@ void assets_100ms_task(void *arg){
             }
             // Reset button pressed
             else if(telemetry_data.laps == 0){
-                lv_label_set_text(ui_timerAtt, "00:00.0");
+                lv_label_set_text(ui_timerAtt, "35:00.0");
                 lv_label_set_text(ui_timerLap, "00:00.0");
                 attempt_start_ms = 0;
                 lap_start_ms = 0;
@@ -154,8 +169,12 @@ void assets_100ms_task(void *arg){
 
         // ---------- Full attempt timer ----------
         if (attempt_start_ms != 0) {
+
+            TickType_t elapsed = now - attempt_start_ms;
+            TickType_t remaining = (elapsed >= ATTEMPT_TIME_TICKS) ? 0 : (ATTEMPT_TIME_TICKS - elapsed);
+
             char buf[8];
-            format_time_mmsshh(now - attempt_start_ms, buf, sizeof(buf));
+            format_time_mmsshh(remaining, buf, sizeof(buf));
             lv_label_set_text(ui_timerAtt, buf);
         }
 
@@ -177,4 +196,19 @@ void map_render_cb(lv_timer_t *t)
     render_map_frame();
 
     refresh_req = false;
+}
+
+
+//BRIGHTNESS TASKS
+
+void dynamic_brightness_task(void *arg){
+    TickType_t last = xTaskGetTickCount();
+    for (;;){
+        telemetry_data.now_brightness -= 1;
+        if(telemetry_data.now_brightness <= 15){
+             telemetry_data.now_brightness = 15;
+        }
+        ledcWrite(1,telemetry_data.now_brightness);
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(1000));
+    }
 }

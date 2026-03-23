@@ -1,8 +1,5 @@
 #include "CAN_TWAI.h"
 #include "ui_squareline/ui.h"
-#include "helper_functions.h"
-#include "assets_control.h"
-#include "map_canvas.h"
 
 bool can_ready = false;
 twai_message_t sample_msg;
@@ -10,20 +7,23 @@ twai_message_t rx_msg = {};
 
 //#define DISP_START_ATTEMPT 0x001
 void start_attempt_CAN(const twai_message_t *msg){
-    switch (msg->data[0]){
-        case 0x00:
-            allow_widget_updates = false;
-            break;
-        case 0x01:
-            allow_widget_updates = true;
-            break;
-    }
+    uint8_t laps_rx = msg->data[0];
+    telemetry_data.laps = laps_rx;
+    telemetry_data.now_brightness = telemetry_data.max_brightness;
+}
+
+// 0x002
+void reset_attempt_CAN(const twai_message_t *msg){
+    uint8_t laps_rx = msg->data[0];
+    telemetry_data.laps = laps_rx;
+    telemetry_data.now_brightness = telemetry_data.max_brightness;
 }
 
 // 0x003
 void lap_handler_CAN(const twai_message_t *msg){
     uint8_t laps_rx = msg->data[0];
     telemetry_data.laps = laps_rx;
+    telemetry_data.now_brightness = telemetry_data.max_brightness;
 }
 
 //0x004 - 0x005
@@ -34,6 +34,7 @@ void velocity_rpms_CAN(const twai_message_t *msg){
         case DISP_SEND_RPM:
                 uint16_t rpms_rx = bytesToU16(&msg->data[0]);
                 float vel_rx = bytesToFloat(&msg->data[2]);
+                vel_rx = fabsf(vel_rx);
                 telemetry_data.rpms = rpms_rx;
                 telemetry_data.velocity = vel_rx;
             break;
@@ -55,10 +56,10 @@ void map_view_CAN(const twai_message_t *msg){
             set_zoom(z_rx);
             //////// PERSPECTIVE (0 - 55)
             uint8_t p_rx = msg->data[1];
-            //set_perspective_angle((int)p_rx);
+            set_perspective_angle(p_rx);
             /////// ARROW SIZE ()
             uint8_t a_px_rx = msg->data[2];
-            set_arrow_pixels((int)a_px_rx);
+            set_arrow_pixels(a_px_rx);
             break;
         }
         case MAP_SET_COORDS:{
@@ -70,7 +71,9 @@ void map_view_CAN(const twai_message_t *msg){
             break;
         }
         case MAP_SET_HEADING:{
-            int h_rx = bytestoI32(&msg->data[0]);
+            float h_rx = bytesToFloat(&msg->data[0]);
+            telemetry_data.orient_z = (int32_t)h_rx;
+            set_heading(telemetry_data.orient_z);
             break;
         }
     }
@@ -79,16 +82,21 @@ void map_view_CAN(const twai_message_t *msg){
 void power_handler(const twai_message_t *msg){
     switch(msg->identifier){
         case DISP_SET_BASE_POWER:{
-            float base_power = bytesToFloat(&msg->data[0]);
-            float max_power = bytesToFloat(&msg->data[4]);
-            telemetry_data.watts_base = base_power;
-            telemetry_data.watts_max = max_power;
+            uint16_t base_power = bytesToU16(&msg->data[0]);
+            uint16_t max_power = bytesToU16(&msg->data[2]);
+            telemetry_data.base_throttle = base_power;
+            telemetry_data.max_throttle = max_power;
             break;}
         case DISP_SEND_POWER:{
-            float current_power = bytesToFloat(&msg->data[0]);
-            telemetry_data.watts = current_power;
+            uint16_t current_power = bytesToU16(&msg->data[0]);
+            telemetry_data.throttle_raw = current_power;
             break;}
     }
+}
+
+
+void brightness_can_handler(const twai_message_t *msg){
+    //lol
 }
 
 //0x010 - 0x014
@@ -99,7 +107,7 @@ void map_poi_CAN(const twai_message_t *msg){
 //0x015 - 0x016
 void msg_label_rx_CAN(const twai_message_t *msg)
 {
-    // msg->data[0] = total length (0..40)
+    // msg->data[0] = total length (0..100)
     // msg->data[1] = part index (0-based)
     // msg->data[2..7] = up to 6 bytes of payload
 
@@ -166,6 +174,7 @@ void msg_label_rx_CAN(const twai_message_t *msg)
         // update UI
         lv_label_set_text(ui_msgLabel, telemetry_data.msg);
         lv_obj_set_style_text_color(ui_msgLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+        telemetry_data.now_brightness = telemetry_data.max_brightness;
 
         // keep last_len so we won't reset unless a different len arrives
         // keep parts_mask = all_mask to indicate complete (optional)
@@ -180,15 +189,13 @@ void msg_label_rx_CAN(const twai_message_t *msg)
 
 void handle_can_message(const twai_message_t *msg)
 {
-    char lebuf[20];
-    snprintf(lebuf, sizeof(lebuf), "CAN ID: 0x%X", msg->identifier);
-    lv_label_set_text(ui_msgLabel, lebuf);
     switch (msg->identifier) {
 
         case DISP_START_ATTEMPT:
             start_attempt_CAN(msg); //0x001
             break;
         case DISP_RESET_ALL:
+            reset_attempt_CAN(msg); //0x002
             break;
         case DISP_SET_LAP_INFO: //0x003
             lap_handler_CAN(msg);
@@ -218,6 +225,8 @@ void handle_can_message(const twai_message_t *msg)
         case DISP_SEND_POWER:     //0x018
             power_handler(msg);
             break;
+        case DISP_MAX_BRIGHTNESS:  //0x019
+            brightness_can_handler(msg);
         case 0x100:{ //debug stick
             char buf[40];
             snprintf(buf, sizeof(buf), "CAN ID: 0x%X, primer dato [0] = %02X", msg->identifier,msg->data[0]);

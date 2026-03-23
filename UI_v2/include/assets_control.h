@@ -12,25 +12,30 @@ extern "C" {
 #define wheelR 0.5f //Wheel raidus in meters constant
 #define rpm_to_kmh_k  0.377f // * wheelR
 #define rpm_to_mph_k  0.234f // * wheelR
+#define ATTEMPT_TIME_TICKS pdMS_TO_TICKS(35 * 60 * 1000) //35 minutes
 
-//-----TASKS------
+//-----TASKS------ 
 void lvgl_task(void *arg);
 void assets_25ms_task(void *arg);
 void assets_100ms_task(void *arg);
 void map_render_cb(lv_timer_t *t);
 void map_render_task(void *arg);
+void dynamic_brightness_task(void *arg);
+
+#define CUSTOM_MSG_MAX_LEN 100
+#define CUSTOM_CHUNK_SIZE 6
+#define CUSTOM_MAX_FRAMES ((CUSTOM_MSG_MAX_LEN + CUSTOM_CHUNK_SIZE - 1) / CUSTOM_CHUNK_SIZE) // =7
 
 extern bool allow_widget_updates;
 extern float rpm_to_vel_factor;
 typedef enum{
-    KMH,
+    KMH = 1,
     MPH,
     RPMS,
 }VelocityUnits;
 
 // DATA FROM TELEMETRY MAIN STRUCT
 typedef struct {
-    float current_amps;
     double latitude;
     double longitude;
     float orient_z;
@@ -38,10 +43,14 @@ typedef struct {
     float velocity;
     uint8_t laps;
     VelocityUnits units;
-    float watts;
-    float watts_base;
-    float watts_max;
-    char msg[41];
+    uint16_t throttle_raw;
+    uint16_t base_throttle;
+    uint16_t max_throttle;
+    uint32_t lap_set_time;
+    uint8_t max_brightness;
+    uint8_t now_brightness;
+    uint8_t reset_brightness;
+    char msg[CUSTOM_MSG_MAX_LEN+1];
 } DisplayData;
 extern DisplayData telemetry_data;
 

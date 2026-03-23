@@ -9,7 +9,7 @@
 #define ELYOS_WIDTH  800
 #define ELYOS_HEIGHT 480
 
-// #define DISPLAY_7INCH
+//define DISPLAY_7INCH
 #define DISPLAY_5INCH
 
 class LGFX : public lgfx::LGFX_Device
@@ -31,6 +31,8 @@ extern uint32_t elyos_screen_height;
 /* ---------- LVGL objects ---------- */
 extern lv_disp_draw_buf_t elyos_draw_buf;
 extern lv_disp_drv_t elyos_disp_drv;
+
+extern SemaphoreHandle_t lcd_mutex;
 
 /* ---------- Public API ---------- */
 void elyos_display_init(void);
