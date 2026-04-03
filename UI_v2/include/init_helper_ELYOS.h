@@ -9,8 +9,8 @@
 #define ELYOS_WIDTH  800
 #define ELYOS_HEIGHT 480
 
-//define DISPLAY_7INCH
-#define DISPLAY_5INCH
+#define DISPLAY_7INCH
+// #define DISPLAY_5INCH
 
 class LGFX : public lgfx::LGFX_Device
 {

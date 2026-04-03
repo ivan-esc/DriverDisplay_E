@@ -34,6 +34,11 @@ typedef enum{
     RPMS,
 }VelocityUnits;
 
+typedef enum{
+    FORTALEZA = 0,
+    SPEEDWAY,
+}setTrack;
+
 // DATA FROM TELEMETRY MAIN STRUCT
 typedef struct {
     double latitude;
@@ -60,7 +65,24 @@ typedef struct {
     double longitude;
     uint8_t size;
     uint8_t color;
+    setTrack track;
 } pointOfInterest;
+
+typedef enum{
+    CLEAR_DAY,
+    CLEAR_NIGHT,
+    PARTLY_CLOUDY_DAY,
+    PARTLY_CLOUDY_NIGHT,
+    FOG_HAZE_DAY,
+    FOG_HAZE_NIGHT,
+    OVERCAST,
+    DRIZZLE,
+    RAIN_SHOWER_DAY,
+    RAIN_SHOWER_NIGHT,
+    RAIN,
+    SNOW,
+    THUNDERSTORM,
+}WeatherType;
 
 #ifdef __cplusplus
 }

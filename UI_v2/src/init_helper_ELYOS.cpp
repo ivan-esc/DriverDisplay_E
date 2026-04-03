@@ -13,7 +13,6 @@ lv_disp_drv_t elyos_disp_drv;
 
 uint32_t elyos_screen_width;
 uint32_t elyos_screen_height;
-SemaphoreHandle_t lcd_mutex = NULL;
 
 /* Global display object (defined ONCE) */
 LGFX lcd;

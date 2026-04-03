@@ -15,8 +15,8 @@ DisplayData telemetry_data = {
     .throttle_raw    = 0,
     .base_throttle   = 470,
     .max_throttle    = 2900,
-    .max_brightness  = 40,
-    .now_brightness  = 40,
+    .max_brightness  = 255,
+    .now_brightness  = 255,
     .reset_brightness= false,
 };
 
@@ -209,6 +209,6 @@ void dynamic_brightness_task(void *arg){
              telemetry_data.now_brightness = 15;
         }
         ledcWrite(1,telemetry_data.now_brightness);
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(1000));
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(500));
     }
 }

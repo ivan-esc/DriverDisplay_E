@@ -22,7 +22,9 @@ lv_obj_t * ui_wattsLabel;
 lv_obj_t * ui_msgLabel;
 lv_obj_t * ui_Slider1;
 lv_obj_t * ui_Arc1;
+lv_obj_t * ui_Arc2;
 lv_obj_t * ui____initial_actions0;
+const lv_img_dsc_t * ui_imgset_image_[1] = {&ui_img_image_7_png};
 
 ///////////////////// TEST LVGL SETTINGS ////////////////////
 #if LV_COLOR_DEPTH != 16

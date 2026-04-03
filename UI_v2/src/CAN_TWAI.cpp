@@ -227,6 +227,7 @@ void handle_can_message(const twai_message_t *msg)
             break;
         case DISP_MAX_BRIGHTNESS:  //0x019
             brightness_can_handler(msg);
+            break;
         case 0x100:{ //debug stick
             char buf[40];
             snprintf(buf, sizeof(buf), "CAN ID: 0x%X, primer dato [0] = %02X", msg->identifier,msg->data[0]);
@@ -274,10 +275,10 @@ void transmit_TWAI_msg(twai_message_t *tx_message){
     // Transmit the message
     if (twai_transmit(tx_message, 0) == ESP_OK) {
         lv_label_set_text(ui_msgLabel, "Message transmitted");
-        lv_obj_set_style_text_color(ui_msgLabel, MSG_COLOR_IDLE, LV_PART_MAIN | LV_STATE_DEFAULT);
+        //lv_obj_set_style_text_color(ui_msgLabel, MSG_COLOR_IDLE, LV_PART_MAIN | LV_STATE_DEFAULT);
     } else {
         lv_label_set_text(ui_msgLabel, "Message failed to be sent");
-        lv_obj_set_style_text_color(ui_msgLabel, MSG_COLOR_IDLE, LV_PART_MAIN | LV_STATE_DEFAULT);
+        //lv_obj_set_style_text_color(ui_msgLabel, MSG_COLOR_IDLE, LV_PART_MAIN | LV_STATE_DEFAULT);
     }
 }
 

@@ -5,6 +5,7 @@
 #include "ui_squareline/ui.h"
 #include "init_helper_ELYOS.h"
 
+
 #include <lgfx/v1/platforms/esp32s3/Panel_RGB.hpp>
 
 // Getter para acceder al panel desde otros módulos
@@ -19,11 +20,11 @@ inline lgfx::Panel_RGB& elyos_get_panel(void) {
 #define MAP_SCREEN_X  218
 #define MAP_SCREEN_Y  126
 
-static int32_t map_screen_x; 
+static int32_t map_screen_x;
 static int32_t map_screen_y;
 
 #define MAP_REFRESH_MS  2500   //500ms = 2Hz
-#define MAP_LOGIC_RENDER_DELAY 100 //100ms delay between point calculation and map rendering  
+#define MAP_LOGIC_RENDER_DELAY 100 //100ms delay between point calculation and map rendering
 extern uint32_t last_render_ms;
 extern volatile bool refresh_req;
 

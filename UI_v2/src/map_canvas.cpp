@@ -404,7 +404,7 @@ void transform_and_fill_polygon(const point_t *poly, uint32_t count, lv_color_t 
 void transform_and_stroke_polyline(const point_t *poly, uint32_t count, lv_color_t stroke_col, int thickness)
 {
     if (!poly || count <= 1) return;
-    if (poly_culled_world_bbox(poly, count, 96.0f)) return; 
+    if (poly_culled_world_bbox(poly, count, 96.0f)) return;
     uint32_t eff = count;
     if (eff > 1 && points_equal(poly[0], poly[eff - 1])) eff--;
     if (eff > 4096) { // safety
@@ -539,16 +539,12 @@ static inline void clear_render_buffer(lv_color_t color)
 // }
 void swap_buffers_and_present(void)
 {
-    if (xSemaphoreTake(lcd_mutex, pdMS_TO_TICKS(5)) != pdTRUE) {
-        return; // skip if LVGL is using display
-    }
 
     if (!double_buffering_enabled) {
         lcd.pushImageDMA(map_screen_x, map_screen_y,
                          CANVAS_WIDTH, CANVAS_HEIGHT,
                          (lgfx::rgb565_t *)map_buf_front);
         lcd.waitDMA();
-        xSemaphoreGive(lcd_mutex);
         return;
     }
 
@@ -559,7 +555,6 @@ void swap_buffers_and_present(void)
                      (lgfx::rgb565_t *)map_buf_front);
     lcd.waitDMA();
 
-    xSemaphoreGive(lcd_mutex);
 }
 
 // void swap_buffers_and_present(void)

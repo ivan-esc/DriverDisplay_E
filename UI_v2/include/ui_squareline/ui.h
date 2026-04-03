@@ -28,18 +28,18 @@ extern lv_obj_t * ui_wattsLabel;
 extern lv_obj_t * ui_msgLabel;
 extern lv_obj_t * ui_Slider1;
 extern lv_obj_t * ui_Arc1;
+extern lv_obj_t * ui_Arc2;
 extern lv_obj_t * ui____initial_actions0;
 
-#define MSG_COLOR_IDLE lv_color_hex(0x16182F)
-#define MSG_COLOR_ON   lv_color_hex(0xCACEFF)
 
-LV_IMG_DECLARE(ui_img_ui_v3_empty_png);    // assets/ui_v3_empty.png
-
+LV_IMG_DECLARE(ui_img_uiv4_empty_png);    // assets/uiv4_empty.png
+LV_IMG_DECLARE(ui_img_image_7_png);    // assets/image 7.png
 
 
-LV_FONT_DECLARE(ui_font_OpenSansBold_20);
-LV_FONT_DECLARE(ui_font_OpenSansBold_26);
-LV_FONT_DECLARE(ui_font_OpenSansBold_32);
+
+LV_FONT_DECLARE(ui_font_OpenSansBold20);
+LV_FONT_DECLARE(ui_font_OpenSansBold26);
+LV_FONT_DECLARE(ui_font_OpenSansBold32);
 LV_FONT_DECLARE(ui_font_OpenSansBold60);
 
 
