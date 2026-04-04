@@ -20,7 +20,6 @@ void ui_Screen1_screen_init(void);
 extern lv_obj_t * ui_Screen1;
 extern lv_obj_t * ui_velLabel;
 extern lv_obj_t * ui_unitLabel;
-extern lv_obj_t * ui_rpmLabel;
 extern lv_obj_t * ui_timerAtt;
 extern lv_obj_t * ui_timerLap;
 extern lv_obj_t * ui_lapCount;
@@ -28,18 +27,39 @@ extern lv_obj_t * ui_wattsLabel;
 extern lv_obj_t * ui_msgLabel;
 extern lv_obj_t * ui_Slider1;
 extern lv_obj_t * ui_Arc1;
-extern lv_obj_t * ui_Arc2;
+extern lv_obj_t * ui_targetArc;
+
+extern lv_obj_t * ui_meteoLabel;
+extern lv_obj_t * ui_weatherLabel;
+extern lv_obj_t * ui_meteoImage;
+extern lv_obj_t * ui_Image1; //WEATHER IMAGE
+
 extern lv_obj_t * ui____initial_actions0;
 
+//Background IMAGE
+LV_IMG_DECLARE(ui_img_ui_indy26_png);    // assets/UI_indy26.png
 
-LV_IMG_DECLARE(ui_img_uiv4_empty_png);    // assets/uiv4_empty.png
-LV_IMG_DECLARE(ui_img_image_7_png);    // assets/image 7.png
-
+//Weather IMAGES
+LV_IMG_DECLARE(weather_report); //4 status
+LV_IMG_DECLARE(clearday);       //Clear weather - Day
+LV_IMG_DECLARE(clearnight);     //Clear weather - Night
+LV_IMG_DECLARE(drizzle);        //Drizzle
+LV_IMG_DECLARE(fogday);         //Fog/limited visibility - Day
+LV_IMG_DECLARE(fognight);       //Fog/limited visibility - Night
+LV_IMG_DECLARE(overcast);       //Overcast
+LV_IMG_DECLARE(partlyday);      //Partly Cloudy - Day
+LV_IMG_DECLARE(partlynight);    //Partly Cloudy - Night
+LV_IMG_DECLARE(rain);           //Rain
+LV_IMG_DECLARE(showerday);      //Rain Showers - Day
+LV_IMG_DECLARE(showernight);    //Rain Showers - Night
+LV_IMG_DECLARE(snow);           //Snow
+LV_IMG_DECLARE(thunder);        //Thunderstorms
 
 
 LV_FONT_DECLARE(ui_font_OpenSansBold20);
 LV_FONT_DECLARE(ui_font_OpenSansBold26);
 LV_FONT_DECLARE(ui_font_OpenSansBold32);
+LV_FONT_DECLARE(ui_font_OpenSansBold40);
 LV_FONT_DECLARE(ui_font_OpenSansBold60);
 
 

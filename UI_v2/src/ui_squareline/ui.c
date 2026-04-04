@@ -14,7 +14,6 @@ void ui_Screen1_screen_init(void);
 lv_obj_t * ui_Screen1;
 lv_obj_t * ui_velLabel;
 lv_obj_t * ui_unitLabel;
-lv_obj_t * ui_rpmLabel;
 lv_obj_t * ui_timerAtt;
 lv_obj_t * ui_timerLap;
 lv_obj_t * ui_lapCount;
@@ -22,9 +21,13 @@ lv_obj_t * ui_wattsLabel;
 lv_obj_t * ui_msgLabel;
 lv_obj_t * ui_Slider1;
 lv_obj_t * ui_Arc1;
-lv_obj_t * ui_Arc2;
+lv_obj_t * ui_targetArc;
+lv_obj_t * ui_meteoLabel;
+lv_obj_t * ui_weatherLabel;
+lv_obj_t * ui_meteoImage;
+lv_obj_t * ui_Image1;
 lv_obj_t * ui____initial_actions0;
-const lv_img_dsc_t * ui_imgset_image_[1] = {&ui_img_image_7_png};
+const lv_img_dsc_t * ui_imgset_ui_indy[1] = {&ui_img_ui_indy26_png};
 
 ///////////////////// TEST LVGL SETTINGS ////////////////////
 #if LV_COLOR_DEPTH != 16

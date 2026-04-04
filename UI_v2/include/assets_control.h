@@ -39,34 +39,6 @@ typedef enum{
     SPEEDWAY,
 }setTrack;
 
-// DATA FROM TELEMETRY MAIN STRUCT
-typedef struct {
-    double latitude;
-    double longitude;
-    float orient_z;
-    uint16_t rpms;
-    float velocity;
-    uint8_t laps;
-    VelocityUnits units;
-    uint16_t throttle_raw;
-    uint16_t base_throttle;
-    uint16_t max_throttle;
-    uint32_t lap_set_time;
-    uint8_t max_brightness;
-    uint8_t now_brightness;
-    uint8_t reset_brightness;
-    char msg[CUSTOM_MSG_MAX_LEN+1];
-} DisplayData;
-extern DisplayData telemetry_data;
-
-typedef struct {
-    uint8_t dot_id;
-    double latitude;
-    double longitude;
-    uint8_t size;
-    uint8_t color;
-    setTrack track;
-} pointOfInterest;
 
 typedef enum{
     CLEAR_DAY,
@@ -83,6 +55,41 @@ typedef enum{
     SNOW,
     THUNDERSTORM,
 }WeatherType;
+
+
+// DATA FROM TELEMETRY MAIN STRUCT
+typedef struct {
+    double latitude;
+    double longitude;
+    float orient_z;
+    uint16_t rpms;
+    float velocity;
+    uint8_t laps;
+    VelocityUnits units;
+    uint16_t throttle_raw;
+    uint16_t base_throttle;
+    uint16_t max_throttle;
+    uint32_t lap_set_time;
+    uint8_t max_brightness;
+    uint8_t now_brightness;
+    float ambient_temp;
+    int32_t visibility;
+    uint8_t precipitation;
+    uint8_t humidity;
+    uint8_t hour;
+    WeatherType curr_weather;
+    char msg[CUSTOM_MSG_MAX_LEN+1];
+} DisplayData;
+extern DisplayData telemetry_data;
+
+typedef struct {
+    uint8_t dot_id;
+    double latitude;
+    double longitude;
+    uint8_t size;
+    uint8_t color;
+    setTrack track;
+} pointOfInterest;
 
 #ifdef __cplusplus
 }

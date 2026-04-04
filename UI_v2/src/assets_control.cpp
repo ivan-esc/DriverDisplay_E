@@ -5,8 +5,8 @@ bool allow_widget_updates = false;
 float rpm_to_vel_factor = rpm_to_kmh_k*wheelR;
 
 DisplayData telemetry_data = {
-    .latitude        = 20.7371625,
-    .longitude       = -103.4563303,
+    .latitude        = 39.79314,
+    .longitude       = -86.23878,
     .orient_z        = 0.0f,
     .rpms            = 0,
     .velocity        = 0.0f,
@@ -17,7 +17,12 @@ DisplayData telemetry_data = {
     .max_throttle    = 2900,
     .max_brightness  = 255,
     .now_brightness  = 255,
-    .reset_brightness= false,
+
+    .ambient_temp    = 0.0f,
+    .visibility      = 0,
+    .precipitation   = 0,
+    .humidity        = 0,
+    .curr_weather    = CLEAR_DAY,
 };
 
 // ================= TIME BASE =================
@@ -107,14 +112,7 @@ void assets_25ms_task(void *arg){
 void assets_100ms_task(void *arg){
     TickType_t last = xTaskGetTickCount();
     for (;;){
-        // ---------- RPM ----------
-        static uint16_t last_rpm = 0;
-        if (telemetry_data.rpms != last_rpm) {
-            last_rpm = telemetry_data.rpms;
-            char buf[8];
-            snprintf(buf, sizeof(buf), "%3u rpm", last_rpm);
-            lv_label_set_text(ui_rpmLabel, buf);
-        }
+
         // ---------- Velocity (1 decimal) ----------
         static float last_velocity = -1.0f;
         if (telemetry_data.velocity != last_velocity) {

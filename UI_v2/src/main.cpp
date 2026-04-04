@@ -6,6 +6,8 @@
 #include "map_canvas.h"
 #include "assets_control.h"
 
+SemaphoreHandle_t lcd_mutex;
+
 /* -------------- Serial parsing (adds arrowpx and perspective and track switching) -------------- */
 void check_serial_commands()
 {
@@ -77,8 +79,10 @@ void check_serial_commands()
 /* -------------- Setup & Loop -------------- */
 void setup()
 {
+    lcd_mutex = xSemaphoreCreateMutex();
+    configASSERT(lcd_mutex);
 
-    //Serial.begin(115200);
+    Serial.begin(115200);
     delay(200);
 
     elyos_display_init();
@@ -88,16 +92,16 @@ void setup()
 
     ui_init();
 
-    CAN_init();
+    //CAN_init();
 
     map_canvas_init();
     map_default_init();
 
     xTaskCreatePinnedToCore(lvgl_task, "lvgl", 8192, NULL, 6, NULL, 1);
-    xTaskCreatePinnedToCore(can_rx_task, "can", 4096, NULL, 5, NULL, 1);
+    //xTaskCreatePinnedToCore(can_rx_task, "can", 4096, NULL, 5, NULL, 1);
 
-    xTaskCreatePinnedToCore(assets_25ms_task, "assets_25", 4096, NULL,4, NULL, 1);
-    xTaskCreatePinnedToCore(assets_100ms_task, "assets_100", 4096, NULL, 3, NULL, 1);
+    //xTaskCreatePinnedToCore(assets_25ms_task, "assets_25", 4096, NULL,4, NULL, 1);
+    //xTaskCreatePinnedToCore(assets_100ms_task, "assets_100", 4096, NULL, 3, NULL, 1);
     xTaskCreatePinnedToCore(dynamic_brightness_task, "dynamic_brightness_task", 4096, NULL, 3, NULL, 1);
     
     lv_timer_create(map_render_cb, MAP_REFRESH_MS, NULL);
@@ -106,5 +110,5 @@ void setup()
 void loop()
 {
     //hi
-    //check_serial_commands();
+    check_serial_commands();
 }

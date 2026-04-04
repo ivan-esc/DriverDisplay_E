@@ -9,7 +9,7 @@ void ui_Screen1_screen_init(void)
 {
     ui_Screen1 = lv_obj_create(NULL);
     lv_obj_clear_flag(ui_Screen1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_bg_img_src(ui_Screen1, &ui_img_uiv4_empty_png, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_img_src(ui_Screen1, &ui_img_ui_indy26_png, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_velLabel = lv_label_create(ui_Screen1);
     lv_obj_set_width(ui_velLabel, 136);
@@ -56,26 +56,26 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_style_text_font(ui_timerLap, &ui_font_OpenSansBold60, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_lapCount = lv_label_create(ui_Screen1);
-    lv_obj_set_width(ui_lapCount, LV_SIZE_CONTENT);   /// 1
+    lv_obj_set_width(ui_lapCount, 71);
     lv_obj_set_height(ui_lapCount, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_lapCount, 708);
     lv_obj_set_y(ui_lapCount, 141);
     lv_label_set_text(ui_lapCount, "10");
     lv_obj_set_style_text_color(ui_lapCount, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_lapCount, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_lapCount, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_lapCount, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_lapCount, &ui_font_OpenSansBold60, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_wattsLabel = lv_label_create(ui_Screen1);
-    lv_obj_set_width(ui_wattsLabel, 67);
+    lv_obj_set_width(ui_wattsLabel, 88);
     lv_obj_set_height(ui_wattsLabel, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_wattsLabel, 328);
-    lv_obj_set_y(ui_wattsLabel, 216);
-    lv_label_set_text(ui_wattsLabel, "00.0");
+    lv_obj_set_x(ui_wattsLabel, 305);
+    lv_obj_set_y(ui_wattsLabel, 209);
+    lv_label_set_text(ui_wattsLabel, "100%");
     lv_obj_set_style_text_color(ui_wattsLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_wattsLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_wattsLabel, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_wattsLabel, &ui_font_OpenSansBold20, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_wattsLabel, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_wattsLabel, &ui_font_OpenSansBold32, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_msgLabel = lv_label_create(ui_Screen1);
     lv_obj_set_width(ui_msgLabel, 358);
@@ -83,11 +83,11 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_x(ui_msgLabel, -186);
     lv_obj_set_y(ui_msgLabel, 125);
     lv_obj_set_align(ui_msgLabel, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_msgLabel, "Admin Sent MSG");
+    lv_label_set_text(ui_msgLabel, "[...]");
     lv_obj_set_style_text_color(ui_msgLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_msgLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_align(ui_msgLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_msgLabel, &ui_font_OpenSansBold60, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_msgLabel, &ui_font_OpenSansBold40, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_Slider1 = lv_slider_create(ui_Screen1);
     lv_slider_set_value(ui_Slider1, 50, LV_ANIM_OFF);
@@ -130,28 +130,68 @@ void ui_Screen1_screen_init(void)
     lv_obj_set_style_bg_color(ui_Arc1, lv_color_hex(0xFFFFFF), LV_PART_KNOB | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_Arc1, 0, LV_PART_KNOB | LV_STATE_DEFAULT);
 
+    ui_targetArc = lv_arc_create(ui_Screen1);
+    lv_obj_set_width(ui_targetArc, 230);
+    lv_obj_set_height(ui_targetArc, 230);
+    lv_obj_set_x(ui_targetArc, -227);
+    lv_obj_set_y(ui_targetArc, -96);
+    lv_obj_set_align(ui_targetArc, LV_ALIGN_CENTER);
+    lv_arc_set_value(ui_targetArc, 90);
+    lv_arc_set_bg_angles(ui_targetArc, 141, 39);
+    lv_obj_set_style_arc_color(ui_targetArc, lv_color_hex(0x4040FF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_arc_opa(ui_targetArc, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_arc_rounded(ui_targetArc, false, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_set_style_arc_color(ui_targetArc, lv_color_hex(0x1B75F8), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_arc_opa(ui_targetArc, 0, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_arc_width(ui_targetArc, 16, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_arc_rounded(ui_targetArc, false, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+
+    lv_obj_set_style_bg_color(ui_targetArc, lv_color_hex(0xFFFF00), LV_PART_KNOB | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_targetArc, 123, LV_PART_KNOB | LV_STATE_DEFAULT);
+
+    ui_meteoLabel = lv_label_create(ui_Screen1);
+    lv_obj_set_width(ui_meteoLabel, 182);
+    lv_obj_set_height(ui_meteoLabel, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_meteoLabel, -233);
+    lv_obj_set_y(ui_meteoLabel, 129);
+    lv_obj_set_align(ui_meteoLabel, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_meteoLabel, "00.0 °C\n00%\n00%\n00,000");
+    lv_obj_set_style_text_color(ui_meteoLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_opa(ui_meteoLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_meteoLabel, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_meteoLabel, &ui_font_OpenSansBold40, LV_PART_MAIN | LV_STATE_DEFAULT);
+
     ui_weatherLabel = lv_label_create(ui_Screen1);
-    lv_obj_set_width(ui_weatherLabel, 358);
+    lv_obj_set_width(ui_weatherLabel, 187);
     lv_obj_set_height(ui_weatherLabel, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_weatherLabel, 223);
-    lv_obj_set_y(ui_weatherLabel, 124);
+    lv_obj_set_x(ui_weatherLabel, -93);
+    lv_obj_set_y(ui_weatherLabel, 173);
     lv_obj_set_align(ui_weatherLabel, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_weatherLabel, "00.0 °C\n00.0%\n00%\n00,000m");
+    lv_label_set_text(ui_weatherLabel, "Partly Cloudy");
     lv_obj_set_style_text_color(ui_weatherLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_opa(ui_weatherLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_align(ui_weatherLabel, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_weatherLabel, &ui_font_OpenSansBold40, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_weatherLabel, LV_TEXT_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_weatherLabel, &ui_font_OpenSansBold20, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_meteoImage = lv_img_create(ui_Screen1);
+    lv_img_set_src(ui_meteoImage, &ui_img_1662491627);
+    lv_obj_set_width(ui_meteoImage, LV_SIZE_CONTENT);   /// 45
+    lv_obj_set_height(ui_meteoImage, LV_SIZE_CONTENT);    /// 180
+    lv_obj_set_x(ui_meteoImage, -350);
+    lv_obj_set_y(ui_meteoImage, 130);
+    lv_obj_set_align(ui_meteoImage, LV_ALIGN_CENTER);
+    lv_obj_add_flag(ui_meteoImage, LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
+    lv_obj_clear_flag(ui_meteoImage, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
 
     ui_Image1 = lv_img_create(ui_Screen1);
-    lv_img_set_src(ui_Image1, &ui_img_clearnight_png);
+    lv_img_set_src(ui_Image1, &ui_img_clearday_png);
     lv_obj_set_width(ui_Image1, LV_SIZE_CONTENT);   /// 100
     lv_obj_set_height(ui_Image1, LV_SIZE_CONTENT);    /// 100
-    lv_obj_set_x(ui_Image1, -74);
-    lv_obj_set_y(ui_Image1, 107);
+    lv_obj_set_x(ui_Image1, -93);
+    lv_obj_set_y(ui_Image1, 106);
     lv_obj_set_align(ui_Image1, LV_ALIGN_CENTER);
     lv_obj_add_flag(ui_Image1, LV_OBJ_FLAG_ADV_HITTEST);     /// Flags
     lv_obj_clear_flag(ui_Image1, LV_OBJ_FLAG_SCROLLABLE);      /// Flags
-    lv_obj_set_style_blend_mode(ui_Image1, LV_BLEND_MODE_NORMAL, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_opa(ui_Image1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
 }

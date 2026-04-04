@@ -45,6 +45,8 @@ extern bool can_ready;
 #define DISP_SET_BASE_POWER 0x017
 #define DISP_SEND_POWER 0x018
 #define DISP_MAX_BRIGHTNESS 0x019
+#define DISP_FETCHED_TEMP_VIS 0x020
+#define DISP_FETCHED_WEATHER_02 0x021
 
 #ifdef __cplusplus
 }

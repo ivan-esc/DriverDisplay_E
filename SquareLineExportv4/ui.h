@@ -27,13 +27,17 @@ extern lv_obj_t * ui_wattsLabel;
 extern lv_obj_t * ui_msgLabel;
 extern lv_obj_t * ui_Slider1;
 extern lv_obj_t * ui_Arc1;
+extern lv_obj_t * ui_targetArc;
+extern lv_obj_t * ui_meteoLabel;
 extern lv_obj_t * ui_weatherLabel;
+extern lv_obj_t * ui_meteoImage;
 extern lv_obj_t * ui_Image1;
 extern lv_obj_t * ui____initial_actions0;
 
 
-LV_IMG_DECLARE(ui_img_uiv4_empty_png);    // assets/uiv4_empty.png
-LV_IMG_DECLARE(ui_img_clearnight_png);    // assets/clearnight.png
+LV_IMG_DECLARE(ui_img_ui_indy26_png);    // assets/UI_indy26.png
+LV_IMG_DECLARE(ui_img_1662491627);    // assets/weather_report (2).png
+LV_IMG_DECLARE(ui_img_clearday_png);    // assets/clearday.png
 
 
 

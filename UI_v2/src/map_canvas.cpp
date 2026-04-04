@@ -54,7 +54,7 @@ static float perspective_angle_rad = 0.0f;
 static float perspective_focal_px = 1.0f; // focal (px) for pinhole-like projection
 
 /* Active track pointer (start with fortaleza) */
-static const track_t *active_track = &TRACK_FORTALEZA;
+static const track_t *active_track = &TRACK_SPEEDWAY;
 
 /* Small helper */
 static inline bool points_equal(const point_t &a, const point_t &b) {
@@ -537,14 +537,38 @@ static inline void clear_render_buffer(lv_color_t color)
 //     memcpy(map_buf_front, map_buf_back,canvas_buffer_byte_size());
 //     lv_obj_invalidate(map_canvas);
 // }
+// void swap_buffers_and_present(void)
+// {
+
+//     if (!double_buffering_enabled) {
+//         lcd.pushImageDMA(map_screen_x, map_screen_y,
+//                          CANVAS_WIDTH, CANVAS_HEIGHT,
+//                          (lgfx::rgb565_t *)map_buf_front);
+//         lcd.waitDMA();
+//         return;
+//     }
+
+//     memcpy(map_buf_front, map_buf_back, canvas_buffer_byte_size());
+
+//     lcd.pushImageDMA(map_screen_x, map_screen_y,
+//                      CANVAS_WIDTH, CANVAS_HEIGHT,
+//                      (lgfx::rgb565_t *)map_buf_front);
+//     lcd.waitDMA();
+
+// }
+
 void swap_buffers_and_present(void)
 {
+    if (xSemaphoreTake(lcd_mutex, pdMS_TO_TICKS(5)) != pdTRUE) {
+        return; // skip if LVGL is using display
+    }
 
     if (!double_buffering_enabled) {
         lcd.pushImageDMA(map_screen_x, map_screen_y,
                          CANVAS_WIDTH, CANVAS_HEIGHT,
                          (lgfx::rgb565_t *)map_buf_front);
         lcd.waitDMA();
+        xSemaphoreGive(lcd_mutex);
         return;
     }
 
@@ -555,27 +579,8 @@ void swap_buffers_and_present(void)
                      (lgfx::rgb565_t *)map_buf_front);
     lcd.waitDMA();
 
+    xSemaphoreGive(lcd_mutex);
 }
-
-// void swap_buffers_and_present(void)
-// {
-//     if (!double_buffering_enabled) {
-//         lv_obj_invalidate(map_canvas);
-//         return;
-//     }
-
-//     lgfx::Panel_RGB& panel = elyos_get_panel();
-//     uint32_t frame_before = panel.getStartCount();
-
-//     uint32_t t0 = millis();
-//     while (panel.getStartCount() == frame_before) {
-//         if (millis() - t0 > 33) break;
-//         delayMicroseconds(50);
-//     }
-
-//     memcpy(map_buf_front, map_buf_back, canvas_buffer_byte_size());
-//     lv_obj_invalidate(map_canvas);
-// }
 
 void render_map_frame(void)
 {
