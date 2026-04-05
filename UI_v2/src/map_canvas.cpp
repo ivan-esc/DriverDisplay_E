@@ -526,17 +526,6 @@ void draw_car_arrow_screen(int cx, int cy, int px_size, float vertical_compressi
 
 /* -------------- Main render -------------- */
 
-// static inline void clear_render_buffer(lv_color_t color)
-// {
-//     lv_color_t *buf = double_buffering_enabled ? map_buf_back : map_buf_front;
-//     if (!buf) return;
-
-//     uint32_t total = CANVAS_WIDTH * CANVAS_HEIGHT;
-//     for (uint32_t i = 0; i < total; i++) {
-//         buf[i] = color;
-//     }
-// }
-
 static inline void clear_render_buffer(lv_color_t color)
 {
     lv_color_t *buf = double_buffering_enabled ? map_buf_back : map_buf_front;
@@ -547,44 +536,6 @@ static inline void clear_render_buffer(lv_color_t color)
         buf[i] = color;
     }
 }
-
-// void swap_buffers_and_present(void)
-// {
-//     if (!double_buffering_enabled) {
-//         lv_obj_invalidate(map_canvas);
-//         return;
-//     }
-
-//     // Copy back buffer into the LVGL-owned canvas buffer
-//     memcpy(map_buf_front, map_buf_back,canvas_buffer_byte_size());
-//     lv_obj_invalidate(map_canvas);
-// }
-
-
-// void swap_buffers_and_present(void)
-// {
-//     if (!map_buf_front) return;
-
-//     if (!double_buffering_enabled) {
-//         // Single buffer fallback
-//         if (!lcd.dmaBusy()) {
-//             lcd.pushImageDMA(map_screen_x, map_screen_y,
-//                              CANVAS_WIDTH, CANVAS_HEIGHT,
-//                              (lgfx::rgb565_t *)map_buf_front);
-//         }
-//         return;
-//     }
-
-//     lv_color_t *tmp = map_buf_front;
-//     map_buf_front = map_buf_back;
-//     map_buf_back  = tmp;
-
-//     if (!lcd.dmaBusy()) {
-//         lcd.pushImageDMA(map_screen_x, map_screen_y,
-//                          CANVAS_WIDTH, CANVAS_HEIGHT,
-//                          (lgfx::rgb565_t *)map_buf_front);
-//     }
-// }
 
 void swap_buffers_and_present(void)
 {
@@ -740,32 +691,6 @@ static const track_t* detect_track_from_latlon(double lat, double lon)
 
     return nullptr; // no match
 }
-
-// void set_coords_from_latlon(double lat, double lon)
-// {
-//     if (!active_track) {
-//         // Serial.println("No active track");
-//         return;
-//     }
-
-//     float mx, my;
-//     latlon_to_map_meters(lat, lon, mx, my);
-
-//     // Check against border bounding box (safe net). Allow a small epsilon margin.
-//     float eps = 1e-3f;
-//     if (!(mx >= border_min_x_m - eps && mx <= border_max_x_m + eps &&
-//           my >= border_min_y_m - eps && my <= border_max_y_m + eps)) {
-//         // Serial.printf("coords out of bounds: (%.3f, %.3f) not in [%.3f..%.3f]x[%.3f..%.3f]\n",
-//         //               mx, my, border_min_x_m, border_max_x_m, border_min_y_m, border_max_y_m);
-//         // Do NOT set car_has_position (prevents arrow rendering and re-centering)
-//         return;
-//     }
-
-//     car_world_x = mx;
-//     car_world_y = my;
-//     car_has_position = true;
-//     refresh_req = true;
-// }
 
 void set_coords_from_latlon(double lat, double lon)
 {
