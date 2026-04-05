@@ -6,7 +6,7 @@
 #include "map_canvas.h"
 #include "assets_control.h"
 
-SemaphoreHandle_t lcd_mutex;
+// SemaphoreHandle_t lcd_mutex;
 
 /* -------------- Serial parsing (adds arrowpx and perspective and track switching) -------------- */
 void check_serial_commands()
@@ -79,8 +79,8 @@ void check_serial_commands()
 /* -------------- Setup & Loop -------------- */
 void setup()
 {
-    lcd_mutex = xSemaphoreCreateMutex();
-    configASSERT(lcd_mutex);
+    // lcd_mutex = xSemaphoreCreateMutex();
+    // configASSERT(lcd_mutex);
 
     Serial.begin(115200);
     delay(200);

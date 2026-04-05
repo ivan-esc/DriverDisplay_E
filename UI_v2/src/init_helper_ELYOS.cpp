@@ -157,21 +157,36 @@ LGFX::LGFX()
 //     lv_disp_flush_ready(disp);
 // }
 
-static void elyos_disp_flush(lv_disp_drv_t *disp,
-                              const lv_area_t *area,
-                              lv_color_t *color_p)
-{
-    // Para Panel RGB, pushImageDMA escribe directamente al framebuffer
-    // que el hardware está escaneando. Con partial buffer y regiones pequeñas
-    // (como el mapa 340×200 o un label) la ventana de tearing es mínima.
-    // No usar waitDisplay() — es la función incorrecta para RGB.
+// static void elyos_disp_flush(lv_disp_drv_t *disp,
+//                               const lv_area_t *area,
+//                               lv_color_t *color_p)
+// {
+//     // Para Panel RGB, pushImageDMA escribe directamente al framebuffer
+//     // que el hardware está escaneando. Con partial buffer y regiones pequeñas
+//     // (como el mapa 340×200 o un label) la ventana de tearing es mínima.
+//     // No usar waitDisplay() — es la función incorrecta para RGB.
 
+//     uint32_t w = area->x2 - area->x1 + 1;
+//     uint32_t h = area->y2 - area->y1 + 1;
+
+//     lcd.pushImageDMA(area->x1, area->y1, w, h,
+//                      (lgfx::rgb565_t *)&color_p->full);
+//     lcd.waitDMA();
+
+//     lv_disp_flush_ready(disp);
+// }
+
+static void elyos_disp_flush(lv_disp_drv_t *disp,
+                             const lv_area_t *area,
+                             lv_color_t *color_p)
+{
     uint32_t w = area->x2 - area->x1 + 1;
     uint32_t h = area->y2 - area->y1 + 1;
 
-    lcd.pushImageDMA(area->x1, area->y1, w, h,
-                     (lgfx::rgb565_t *)&color_p->full);
-    lcd.waitDMA();
+    if (!lcd.dmaBusy()) {
+        lcd.pushImageDMA(area->x1, area->y1, w, h,
+                         (lgfx::rgb565_t *)&color_p->full);
+    }
 
     lv_disp_flush_ready(disp);
 }

@@ -5,6 +5,7 @@ bool allow_widget_updates = false;
 float rpm_to_vel_factor = rpm_to_kmh_k*wheelR;
 
 DisplayData telemetry_data = {
+    .timestamp       = 0,
     .latitude        = 39.79314,
     .longitude       = -86.23878,
     .orient_z        = 0.0f,
@@ -34,7 +35,7 @@ void lvgl_task(void *arg){
     TickType_t last = xTaskGetTickCount();
     for (;;){
         lv_timer_handler();
-        vTaskDelayUntil(&last, pdMS_TO_TICKS(25));
+        vTaskDelayUntil(&last, pdMS_TO_TICKS(10));
     }
 }
 
@@ -210,3 +211,13 @@ void dynamic_brightness_task(void *arg){
         vTaskDelayUntil(&last, pdMS_TO_TICKS(500));
     }
 }
+
+class MessageTerminal{
+    public:
+        bool allowCustomMessage;
+        void fetchWeather();
+        void showWeather();
+        void hideWeather();
+        void lapReport();
+        void targetReport();
+};

@@ -94,6 +94,9 @@ void power_handler(const twai_message_t *msg){
     }
 }
 
+void weather_CAN(const twai_message_t *msg){
+    return;
+}
 
 void brightness_can_handler(const twai_message_t *msg){
     //lol
@@ -227,6 +230,10 @@ void handle_can_message(const twai_message_t *msg)
             break;
         case DISP_MAX_BRIGHTNESS:  //0x019
             brightness_can_handler(msg);
+            break;
+        case DISP_FETCHED_TEMP_VIS:
+        case DISP_FETCHED_WEATHER_02:
+            weather_CAN(msg);
             break;
         case 0x100:{ //debug stick
             char buf[40];

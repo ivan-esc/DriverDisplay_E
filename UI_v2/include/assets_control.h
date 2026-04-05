@@ -28,6 +28,7 @@ void dynamic_brightness_task(void *arg);
 
 extern bool allow_widget_updates;
 extern float rpm_to_vel_factor;
+
 typedef enum{
     KMH = 1,
     MPH,
@@ -59,6 +60,7 @@ typedef enum{
 
 // DATA FROM TELEMETRY MAIN STRUCT
 typedef struct {
+    uint32_t timestamp;
     double latitude;
     double longitude;
     float orient_z;

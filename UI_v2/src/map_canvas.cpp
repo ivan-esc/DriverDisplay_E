@@ -53,7 +53,7 @@ static bool perspective_enabled = false;
 static float perspective_angle_rad = 0.0f;
 static float perspective_focal_px = 1.0f; // focal (px) for pinhole-like projection
 
-/* Active track pointer (start with fortaleza) */
+/* Active track pointer */
 static const track_t *active_track = &TRACK_SPEEDWAY;
 
 /* Small helper */
@@ -61,11 +61,21 @@ static inline bool points_equal(const point_t &a, const point_t &b) {
     return (fabs(a.x - b.x) < 1e-6f) && (fabs(a.y - b.y) < 1e-6f);
 }
 
+// static inline void put_pixel(int x, int y, lv_color_t c)
+// {
+//     if (x < 0 || y < 0 || x >= CANVAS_WIDTH || y >= CANVAS_HEIGHT) return;
+//     lv_color_t *target = double_buffering_enabled ? map_buf_back : map_buf_front;
+//     if (!target) return;
+//     target[y * CANVAS_WIDTH + x] = c;
+// }
+
 static inline void put_pixel(int x, int y, lv_color_t c)
 {
     if (x < 0 || y < 0 || x >= CANVAS_WIDTH || y >= CANVAS_HEIGHT) return;
+
     lv_color_t *target = double_buffering_enabled ? map_buf_back : map_buf_front;
     if (!target) return;
+
     target[y * CANVAS_WIDTH + x] = c;
 }
 
@@ -516,6 +526,17 @@ void draw_car_arrow_screen(int cx, int cy, int px_size, float vertical_compressi
 
 /* -------------- Main render -------------- */
 
+// static inline void clear_render_buffer(lv_color_t color)
+// {
+//     lv_color_t *buf = double_buffering_enabled ? map_buf_back : map_buf_front;
+//     if (!buf) return;
+
+//     uint32_t total = CANVAS_WIDTH * CANVAS_HEIGHT;
+//     for (uint32_t i = 0; i < total; i++) {
+//         buf[i] = color;
+//     }
+// }
+
 static inline void clear_render_buffer(lv_color_t color)
 {
     lv_color_t *buf = double_buffering_enabled ? map_buf_back : map_buf_front;
@@ -526,6 +547,7 @@ static inline void clear_render_buffer(lv_color_t color)
         buf[i] = color;
     }
 }
+
 // void swap_buffers_and_present(void)
 // {
 //     if (!double_buffering_enabled) {
@@ -537,68 +559,83 @@ static inline void clear_render_buffer(lv_color_t color)
 //     memcpy(map_buf_front, map_buf_back,canvas_buffer_byte_size());
 //     lv_obj_invalidate(map_canvas);
 // }
+
+
 // void swap_buffers_and_present(void)
 // {
+//     if (!map_buf_front) return;
 
 //     if (!double_buffering_enabled) {
-//         lcd.pushImageDMA(map_screen_x, map_screen_y,
-//                          CANVAS_WIDTH, CANVAS_HEIGHT,
-//                          (lgfx::rgb565_t *)map_buf_front);
-//         lcd.waitDMA();
+//         // Single buffer fallback
+//         if (!lcd.dmaBusy()) {
+//             lcd.pushImageDMA(map_screen_x, map_screen_y,
+//                              CANVAS_WIDTH, CANVAS_HEIGHT,
+//                              (lgfx::rgb565_t *)map_buf_front);
+//         }
 //         return;
 //     }
 
-//     memcpy(map_buf_front, map_buf_back, canvas_buffer_byte_size());
+//     lv_color_t *tmp = map_buf_front;
+//     map_buf_front = map_buf_back;
+//     map_buf_back  = tmp;
 
-//     lcd.pushImageDMA(map_screen_x, map_screen_y,
-//                      CANVAS_WIDTH, CANVAS_HEIGHT,
-//                      (lgfx::rgb565_t *)map_buf_front);
-//     lcd.waitDMA();
-
+//     if (!lcd.dmaBusy()) {
+//         lcd.pushImageDMA(map_screen_x, map_screen_y,
+//                          CANVAS_WIDTH, CANVAS_HEIGHT,
+//                          (lgfx::rgb565_t *)map_buf_front);
+//     }
 // }
 
 void swap_buffers_and_present(void)
 {
-    if (xSemaphoreTake(lcd_mutex, pdMS_TO_TICKS(5)) != pdTRUE) {
-        return; // skip if LVGL is using display
-    }
+    if (!map_buf_front) return;
 
     if (!double_buffering_enabled) {
-        lcd.pushImageDMA(map_screen_x, map_screen_y,
-                         CANVAS_WIDTH, CANVAS_HEIGHT,
-                         (lgfx::rgb565_t *)map_buf_front);
-        lcd.waitDMA();
-        xSemaphoreGive(lcd_mutex);
+        if (!lcd.dmaBusy()) {
+            lcd.pushImageDMA(map_screen_x, map_screen_y,
+                             CANVAS_WIDTH, CANVAS_HEIGHT,
+                             (lgfx::rgb565_t *)map_buf_front);
+        }
         return;
     }
 
-    memcpy(map_buf_front, map_buf_back, canvas_buffer_byte_size());
+    // Swap buffers (render just finished into back)
+    lv_color_t *tmp = map_buf_front;
+    map_buf_front = map_buf_back;
+    map_buf_back  = tmp;
 
+    while (lcd.dmaBusy()) {
+        taskYIELD();   // or vTaskDelay(1);
+    }
+
+    // Now safe to send
     lcd.pushImageDMA(map_screen_x, map_screen_y,
                      CANVAS_WIDTH, CANVAS_HEIGHT,
                      (lgfx::rgb565_t *)map_buf_front);
-    lcd.waitDMA();
-
-    xSemaphoreGive(lcd_mutex);
 }
+
 
 void render_map_frame(void)
 {
     if (!map_buf_front) return;
 
-    // clear BACK buffer (or front if single-buffer fallback)
+    // Always render into BACK buffer
     clear_render_buffer(COLOR_CANVAS_BG);
 
-    // border and map elements (projection applied for all vertices)
     render_border_fill();
     render_track_polygons();
     render_off_roads();
     render_off_buildings();
 
+    transform_and_draw_outline(active_track ? active_track->loop0 : nullptr,
+                               active_track ? active_track->loop0_count : 0,
+                               COLOR_TRACK_EDGE,
+                               active_track->thickness);
 
-    // outlines
-    transform_and_draw_outline(active_track ? active_track->loop0 : nullptr, active_track ? active_track->loop0_count : 0, COLOR_TRACK_EDGE, active_track->thickness);
-    transform_and_draw_outline(active_track ? active_track->loop1 : nullptr, active_track ? active_track->loop1_count : 0, COLOR_TRACK_EDGE, active_track->thickness);
+    transform_and_draw_outline(active_track ? active_track->loop1 : nullptr,
+                               active_track ? active_track->loop1_count : 0,
+                               COLOR_TRACK_EDGE,
+                               active_track->thickness);
 
     if (car_has_position) {
         float car_sx_f, car_sy_f;
@@ -619,7 +656,6 @@ void render_map_frame(void)
         draw_car_arrow_screen(cx, cy, arrow_pixels, vcomp);
     }
 
-    // replaces lv_obj_invalidate()
     swap_buffers_and_present();
 }
 
@@ -670,23 +706,88 @@ void set_zoom(uint8_t z)
    converts lat/lon to map meters for the active track and checks that the point lies inside the border AABB.
    If invalid, it refuses to set car_has_position and prints a warning.
 */
+
+static const track_t* detect_track_from_latlon(double lat, double lon)
+{
+    // List ALL your tracks here
+    const track_t* tracks[] = {
+        &TRACK_SPEEDWAY,
+        &TRACK_FORTALEZA
+        // 👉 add more tracks here if needed
+    };
+
+    const int num_tracks = sizeof(tracks) / sizeof(tracks[0]);
+
+    for (int i = 0; i < num_tracks; i++) {
+        const track_t* t = tracks[i];
+        if (!t) continue;
+
+        // Bounding box check using provided GPS corners
+        double min_lat = t->gps_bl_lat;
+        double max_lat = t->gps_tl_lat;
+        double min_lon = t->gps_bl_lon;
+        double max_lon = t->gps_br_lon;
+
+        // Handle inverted coords just in case
+        if (min_lat > max_lat) { double tmp = min_lat; min_lat = max_lat; max_lat = tmp; }
+        if (min_lon > max_lon) { double tmp = min_lon; min_lon = max_lon; max_lon = tmp; }
+
+        if (lat >= min_lat && lat <= max_lat &&
+            lon >= min_lon && lon <= max_lon) {
+            return t;
+        }
+    }
+
+    return nullptr; // no match
+}
+
+// void set_coords_from_latlon(double lat, double lon)
+// {
+//     if (!active_track) {
+//         // Serial.println("No active track");
+//         return;
+//     }
+
+//     float mx, my;
+//     latlon_to_map_meters(lat, lon, mx, my);
+
+//     // Check against border bounding box (safe net). Allow a small epsilon margin.
+//     float eps = 1e-3f;
+//     if (!(mx >= border_min_x_m - eps && mx <= border_max_x_m + eps &&
+//           my >= border_min_y_m - eps && my <= border_max_y_m + eps)) {
+//         // Serial.printf("coords out of bounds: (%.3f, %.3f) not in [%.3f..%.3f]x[%.3f..%.3f]\n",
+//         //               mx, my, border_min_x_m, border_max_x_m, border_min_y_m, border_max_y_m);
+//         // Do NOT set car_has_position (prevents arrow rendering and re-centering)
+//         return;
+//     }
+
+//     car_world_x = mx;
+//     car_world_y = my;
+//     car_has_position = true;
+//     refresh_req = true;
+// }
+
 void set_coords_from_latlon(double lat, double lon)
 {
+    const track_t* detected = detect_track_from_latlon(lat, lon);
+
+    if (detected && detected != active_track) {
+        set_active_track(detected);
+
+        // IMPORTANT: recompute transform immediately after switching
+        init_map_transform_from_border_and_zoom();
+    }
+
     if (!active_track) {
-        // Serial.println("No active track");
         return;
     }
 
     float mx, my;
     latlon_to_map_meters(lat, lon, mx, my);
 
-    // Check against border bounding box (safe net). Allow a small epsilon margin.
     float eps = 1e-3f;
     if (!(mx >= border_min_x_m - eps && mx <= border_max_x_m + eps &&
           my >= border_min_y_m - eps && my <= border_max_y_m + eps)) {
-        // Serial.printf("coords out of bounds: (%.3f, %.3f) not in [%.3f..%.3f]x[%.3f..%.3f]\n",
-        //               mx, my, border_min_x_m, border_max_x_m, border_min_y_m, border_max_y_m);
-        // Do NOT set car_has_position (prevents arrow rendering and re-centering)
         return;
     }
 

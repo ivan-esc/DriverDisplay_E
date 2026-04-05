@@ -32,7 +32,7 @@ extern uint32_t elyos_screen_height;
 extern lv_disp_draw_buf_t elyos_draw_buf;
 extern lv_disp_drv_t elyos_disp_drv;
 
-extern SemaphoreHandle_t lcd_mutex;
+// extern SemaphoreHandle_t lcd_mutex;
 
 /* ---------- Public API ---------- */
 void elyos_display_init(void);
