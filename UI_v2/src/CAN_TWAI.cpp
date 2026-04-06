@@ -32,11 +32,11 @@ void velocity_rpms_CAN(const twai_message_t *msg){
         case DISP_SET_RPM_INFO:
             break;
         case DISP_SEND_RPM:
-                uint16_t rpms_rx = bytesToU16(&msg->data[0]);
-                float vel_rx = bytesToFloat(&msg->data[2]);
-                vel_rx = fabsf(vel_rx);
-                telemetry_data.rpms = rpms_rx;
-                telemetry_data.velocity = vel_rx;
+            uint16_t rpms_rx = bytesToU16(&msg->data[0]);
+            float vel_rx = bytesToFloat(&msg->data[2]);
+            vel_rx = fabsf(vel_rx);
+            telemetry_data.rpms = rpms_rx;
+            telemetry_data.velocity = vel_rx;
             break;
     }
 }
@@ -95,7 +95,14 @@ void power_handler(const twai_message_t *msg){
 }
 
 void weather_CAN(const twai_message_t *msg){
-    return;
+    switch(msg->identifier){
+        case DISP_FETCHED_TEMP_VIS:
+        break;
+        case DISP_FETCHED_WEATHER_02:
+        break;
+        default:
+        break;
+    }
 }
 
 void brightness_can_handler(const twai_message_t *msg){
